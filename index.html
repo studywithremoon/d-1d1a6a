@@ -161,3 +161,5 @@ fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringi
 .then(function(r){return r.json()}).then(function(d){btn.disabled=false;if(d.ok)go(d.fee,d.id);else alert(d.error=="too_many"?"طلبات كتير من نفس الرقم، حاول بعد شوية":"راجع بياناتك وحاول تاني")})
 .catch(function(){btn.disabled=false;go(C.areas[i][1])})};
 </script></body></html>
+
+<script data-goatcounter="https://studywithremoon.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
