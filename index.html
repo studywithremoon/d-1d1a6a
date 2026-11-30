@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://studywithremoon.goatcounter.com; connect-src 'self' https://wspcdmreegxsmnjpjjbs.supabase.co https://studywithremoon.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1220">
@@ -142,26 +142,28 @@ areas:[["[المنطقة 1]",20],["[المنطقة 2]",30],["[المنطقة 3]"
 services:[["food","توصيل أكل","من المطاعم لبيتك"],["cart","بقالة وصيدلية","طلبات البيت"],["box","شحن وأغراض","من مكان لمكان"],["star","طلب خاص","اكتب اللي محتاجه"]],
 prices:[["داخل [المنطقة 1]","20 جنيه"],["[المنطقة 2]","30 جنيه"],["[المنطقة 3]","40 جنيه"]]};
 var API="https://wspcdmreegxsmnjpjjbs.supabase.co/functions/v1/delivery-api";
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})};
+var OID=(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random());
 var $=function(i){return document.getElementById(i)};
 function render(){$("name").textContent=C.name;$("tel").textContent=C.tel;$("pay1").textContent=C.pay1;$("pay2").textContent=C.pay2;$("hours").textContent=C.hours;
 document.title=C.name+" - توصيل";
-$("srv").innerHTML=C.services.map(function(s){return '<div class="s"><i><svg class="ic" viewBox="0 0 24 24">'+IC[s[0]]+'</svg></i><b>'+s[1]+'</b><small>'+s[2]+'</small></div>'}).join("");
-$("prices").innerHTML=C.areas.map(function(p){return "<tr><td>"+p[0]+"</td><td>"+p[1]+" جنيه</td></tr>"}).join("");
-$("areas").innerHTML=C.areas.map(function(x){return "<span>"+x[0]+"</span>"}).join("");
-$("ar").innerHTML=C.areas.map(function(x,i){return '<option value="'+i+'">'+x[0]+"</option>"}).join("");
-$("sv").innerHTML=C.services.map(function(s){return "<option>"+s[1]+"</option>"}).join("");
+$("srv").innerHTML=C.services.map(function(s){return '<div class="s"><i><svg class="ic" viewBox="0 0 24 24">'+IC[s[0]]+'</svg></i><b>'+esc(s[1])+'</b><small>'+esc(s[2])+'</small></div>'}).join("");
+$("prices").innerHTML=C.areas.map(function(p){return "<tr><td>"+esc(p[0])+"</td><td>"+esc(p[1])+" جنيه</td></tr>"}).join("");
+$("areas").innerHTML=C.areas.map(function(x){return "<span>"+esc(x[0])+"</span>"}).join("");
+$("ar").innerHTML=C.areas.map(function(x,i){return '<option value="'+i+'">'+esc(x[0])+"</option>"}).join("");
+$("sv").innerHTML=C.services.map(function(s){return "<option>"+esc(s[1])+"</option>"}).join("");
 $("waTop").href=$("waF").href=wa("السلام عليكم، عاوز أطلب توصيل");est()}
 function est(){$("est").textContent="سعر التوصيل التقريبي: "+C.areas[$("ar").value][1]+" جنيه"}
 $("ar").onchange=est;render();
 if(API.indexOf("http")==0)fetch(API).then(function(r){return r.json()}).then(function(d){if(!d.ok)return;var t=d.settings;C.name=t.name||C.name;C.tel=t.tel||C.tel;C.wa=t.wa||C.wa;C.hours=t.hours||C.hours;if(d.areas.length)C.areas=d.areas;render()}).catch(function(){});
 function wa(t){return "https://wa.me/"+C.wa+"?text="+encodeURIComponent(t)}
-$("f").onsubmit=function(e){e.preventDefault();var btn=e.target.querySelector("button");var i=$("ar").value,area=C.areas[i][0];
+$("f").onsubmit=function(e){e.preventDefault();var btn=e.target.querySelector("button");var i=$("ar").value,area=C.areas[i][0];OID=(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random());
 function go(fee,id){location.href=wa("طلب جديد"+(id?" "+id:"")+"\nالاسم: "+$("n").value+"\nالرقم: "+$("p").value+"\nالمنطقة: "+area+"\nالعنوان: "+$("a").value+"\nالخدمة: "+$("sv").value+"\nالطلب: "+$("o").value+"\nالتوصيل: "+fee+" جنيه")}
 if(API.indexOf("http")!=0){go(C.areas[i][1]);return}
-btn.disabled=true;
-fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({name:$("n").value,phone:$("p").value,area:area,address:$("a").value,service:$("sv").value,order:$("o").value})})
-.then(function(r){return r.json()}).then(function(d){btn.disabled=false;if(d.ok)go(d.fee,d.id);else alert(d.error=="too_many"?"طلبات كتير من نفس الرقم، حاول بعد شوية":"راجع بياناتك وحاول تاني")})
-.catch(function(){btn.disabled=false;go(C.areas[i][1])})};
+btn.disabled=true;var oldTxt=btn.textContent;btn.textContent="جاري الإرسال…";
+fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({name:$("n").value,phone:$("p").value,area:area,address:$("a").value,service:$("sv").value,order:$("o").value,meta:{idem:OID}})})
+.then(function(r){return r.json()}).then(function(d){btn.disabled=false;btn.textContent=oldTxt;if(d.ok)go(d.fee,d.id);else alert(d.error=="too_many"?"طلبات كتير من نفس الرقم، حاول بعد شوية":"راجع بياناتك وحاول تاني")})
+.catch(function(){btn.disabled=false;btn.textContent=oldTxt;go(C.areas[i][1])})};
 </script></body></html>
 
 <script data-goatcounter="https://studywithremoon.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
