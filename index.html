@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at https://studywithremoon.github.io; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://studywithremoon.goatcounter.com; connect-src 'self' https://wspcdmreegxsmnjpjjbs.supabase.co https://studywithremoon.goatcounter.com https://jwxgewsmiltfhysbtpvn.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at https://studywithremoon.github.io; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://studywithremoon.goatcounter.com; connect-src 'self' https://studywithremoon.goatcounter.com https://jwxgewsmiltfhysbtpvn.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
@@ -220,7 +220,9 @@ var IC={food:'<path d="M6 3v8a3 3 0 003 3v7M10 3v6M3 3v6a3 3 0 003 3M18 3c-2 2-3
 var C={wa:"201223352462",tel:"01223352462",hours:"كل يوم من 10 الصبح لـ 12 بالليل",
 areas:[["داخل المدينة",20],["المناطق المجاورة",30],["أماكن أبعد",40]],
 services:[["food","توصيل أكل","من المطاعم لبيتك"],["cart","بقالة وصيدلية","طلبات البيت"],["box","شحن وأغراض","من مكان لمكان"],["star","طلب خاص","اكتب اللي محتاجه"]]};
-var API="https://wspcdmreegxsmnjpjjbs.supabase.co/functions/v1/delivery-api";
+var SB="https://jwxgewsmiltfhysbtpvn.supabase.co/rest/v1",SK="sb_publishable_VvYkTE4e2-zXEDTmPqI8GA_aUSysAxz";
+var HDR={apikey:SK,Authorization:"Bearer "+SK,"Content-Type":"application/json"};
+var API=SB;
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})};
 var OID=(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random());
 var $=function(i){return document.getElementById(i)};
@@ -234,13 +236,13 @@ $("sv").innerHTML=C.services.map(function(s){return "<option>"+esc(s[1])+"</opti
 $("waTop").href=$("waF").href=wa("السلام عليكم، عاوز أطلب توصيل");est()}
 function est(){$("est").textContent="سعر التوصيل التقريبي: "+C.areas[$("ar").value][1]+" جنيه"}
 $("ar").onchange=est;render();
-if(API.indexOf("http")==0)fetch(API).then(function(r){return r.json()}).then(function(d){if(!d.ok)return;var t=d.settings;var ok=function(v){return v&&String(v).indexOf("[")<0&&String(v).indexOf("مثال")<0};if(ok(t.tel))C.tel=t.tel;if(ok(t.wa))C.wa=t.wa;if(ok(t.hours))C.hours=t.hours;if(d.areas.length&&d.areas.every(function(a){return ok(a[0])}))C.areas=d.areas;render()}).catch(function(){});
+if(API.indexOf("http")==0)fetch(SB+"/rpc/dm_delivery_config",{method:"POST",headers:HDR,body:"{}"}).then(function(r){return r.json()}).then(function(d){if(!d.ok)return;var t=d.settings;var ok=function(v){return v&&String(v).indexOf("[")<0&&String(v).indexOf("مثال")<0};if(ok(t.tel))C.tel=t.tel;if(ok(t.wa))C.wa=t.wa;if(ok(t.hours))C.hours=t.hours;if(d.areas.length&&d.areas.every(function(a){return ok(a[0])}))C.areas=d.areas;render()}).catch(function(){});
 function wa(t){return "https://wa.me/"+C.wa+"?text="+encodeURIComponent(t)}
 $("f").onsubmit=function(e){e.preventDefault();var btn=e.target.querySelector("button");var i=$("ar").value,area=C.areas[i][0];OID=(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random());
 function go(fee,id){location.href=wa("طلب جديد"+(id?" "+id:"")+"\nالاسم: "+$("n").value+"\nالرقم: "+$("p").value+"\nالمنطقة: "+area+"\nالعنوان: "+$("a").value+"\nالخدمة: "+$("sv").value+"\nالطلب: "+$("o").value+"\nالتوصيل: "+fee+" جنيه")}
 if(API.indexOf("http")!=0){go(C.areas[i][1]);return}
 btn.disabled=true;var oldTxt=btn.textContent;btn.textContent="جاري الإرسال…";
-fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({name:$("n").value,phone:$("p").value,area:area,address:$("a").value,service:$("sv").value,order:$("o").value,meta:{idem:OID}})})
+fetch(SB+"/rpc/dm_delivery_order",{method:"POST",headers:HDR,body:JSON.stringify({p:{name:$("n").value,phone:$("p").value,area:area,address:$("a").value,service:$("sv").value,order:$("o").value,meta:{idem:OID}}})})
 .then(function(r){return r.json()}).then(function(d){btn.disabled=false;btn.textContent=oldTxt;if(d.ok)go(d.fee,d.id);else alert(d.error=="too_many"?"طلبات كتير من نفس الرقم، حاول بعد شوية":"راجع بياناتك وحاول تاني")})
 .catch(function(){btn.disabled=false;btn.textContent=oldTxt;go(C.areas[i][1])})};
 (function(){var bar=$("bar"),top=$("waTop"),vis={},rv=document.querySelectorAll(".rv");
